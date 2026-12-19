@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIPOTDA — Peta Potensi & Pendataan Pajak Daerah Samarinda</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/01-app.css"></head>
+<body>
+<div id="demoBanner" style="position:sticky;top:0;z-index:99999;background:#FFF4D6;color:#5A3D00;font:600 13px/1.4 system-ui,sans-serif;padding:7px 14px;text-align:center;border-bottom:1px solid #F0C36B">🧪 VERSI DEMO PORTOFOLIO — seluruh nama, kontak, nopol, dan angka adalah data fiktif. Fitur yang membutuhkan server (Supabase) dinonaktifkan.</div>
+<div class="app">
+ <header>
+  <div class="seal">PPRD</div>
+  <div><h1>SIPOTDA — Peta Potensi & Pendataan Pajak Daerah</h1>
+   <div class="sub">UPTD PPRD Wilayah Kota Samarinda · Alat Berat · Kendaraan Bermotor · Air Permukaan</div></div>
+  <span id="syncpill" style="font-size:10px;font-weight:800;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;white-space:nowrap"></span>
+  <div class="modebar" id="modebar">
+   <button class="modebtn active" data-mode="perusahaan">🏢 Perusahaan</button>
+   <button class="modebtn" data-mode="kendaraan">🚗 Kendaraan</button>
+   <button class="modebtn" data-mode="exec">📈 Eksekutif</button>
+  </div>
+  <div class="tabs" id="tabsPerush">
+   <button class="tab active" data-v="mapview">🗺️ Peta Potensi</button>
+   <button class="tab" data-v="dbview">📊 Database Potensi</button>
+   <button class="tab" data-v="formview">📝 Pendataan Lapangan</button>
+  </div>
+  <div class="tabs veh" id="tabsVeh" style="display:none">
+   <button class="tab active" data-v="vehdash">📊 Dashboard Kendaraan</button>
+   <button class="tab" data-v="vehlist">📋 Daftar Kendaraan</button>
+   <button class="tab" data-v="vehbayar">💳 Pembayaran per Bulan</button>
+   <button class="tab" data-v="vehwil">⚙️ Data Wilayah</button>
+   <button class="tab" data-v="vehimp">⬆️ Impor Data</button>
+  </div>
+ </header>
+ <main>
+  <section id="mapview" class="view active">
+   <aside id="mapaside">
+    <div class="stats" id="stats"></div>
+    <div class="typefilter" id="typefilter">
+     <button class="tf all" data-t="" aria-pressed="true">Semua Jenis</button>
+     <button class="tf ab" data-t="ab" aria-pressed="false">Alat Berat</button>
+     <button class="tf kb" data-t="kb" aria-pressed="false">Kend. Bermotor</button>
+     <button class="tf air" data-t="air" aria-pressed="false">Air Permukaan</button>
+     <button class="tf bbm" data-t="bbm" aria-pressed="false">Bahan Bakar</button>
+    </div>
+    <div class="searchbox" style="padding-bottom:4px"><select id="skalafilter" style="width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:12px;background:#fff">
+     <option value="">Semua skala usaha</option>
+     <option>Usaha Mikro</option><option>Usaha Kecil</option><option>Usaha Menengah</option><option>Usaha Besar</option>
+    </select></div>
+    <div class="searchbox"><input id="q" type="text" placeholder="🔍 Cari nama perusahaan…" autocomplete="off"></div>
+    <div id="listhost" class="scroll"></div>
+   </aside>
+   <div class="map-wrap">
+    <div id="map"></div>
+    <button class="listtoggle" id="listtoggle">☰ Daftar & Filter</button>
+    <div class="legend"><b>Progress Pendataan / Kecamatan</b>
+     <div class="lg"><span class="sw" style="background:#D81E4A"></span>0–25% terdata</div>
+     <div class="lg"><span class="sw" style="background:#E8931B"></span>26–75% terdata</div>
+     <div class="lg"><span class="sw" style="background:#0B9160"></span>76–100% terdata</div>
+     <div class="lg"><span class="sw" style="background:#E35410"></span>Titik belum terdata</div>
+     <div class="lg"><span class="sw" style="background:#0B9160"></span>Titik sudah terdata/dikunjungi</div>
+    </div>
+    <div class="detail" id="detail">
+     <div class="top"><button class="close" id="dclose">×</button><div class="st" id="dstat"></div><h3 id="dname"></h3></div>
+     <div class="body" id="dbody"></div>
+     <div class="dacts"><a class="btn pri" id="dgmaps" target="_blank" rel="noopener">📍 Google Maps</a>
+      <button class="btn sec" id="ddata">📝 Data / Lihat</button></div>
+    </div>
+   </div>
+  </section>
+  <section id="dbview" class="view">
+   <div class="dbwrap">
+    <div class="dbbar">
+     <input id="db_q" placeholder="🔍 Cari nama perusahaan…">
+     <select id="db_kec"></select>
+     <select id="db_type">
+      <option value="">Semua jenis potensi</option>
+      <option value="ab">Ada Alat Berat</option>
+      <option value="kb">Ada Kendaraan Bermotor</option>
+      <option value="air">Ada Air Permukaan</option>
+      <option value="bbm">Ada Bahan Bakar</option>
+     </select>
+     <select id="db_su">
+      <option value="">Semua skala usaha</option>
+      <option>Usaha Mikro</option>
+      <option>Usaha Kecil</option>
+      <option>Usaha Menengah</option>
+      <option>Usaha Besar</option>
+     </select>
+     <button id="db_add" class="fbtn pri">➕ Tambah</button>
+     <button id="db_import" class="fbtn sec">📥 Impor Excel</button>
+     <input id="db_xlsx" type="file" accept=".xlsx,.xls,.csv" style="display:none">
+    </div>
+    <div class="dbupd" id="db_upd"></div>
+    <div class="dbcount" id="db_count"></div>
+    <div class="dbtablewrap"><table class="dbtable" id="db_table"></table></div>
+   </div>
+   <div class="poteditor" id="poteditor">
+    <h3 id="pe_title">Tambah Data Potensi</h3>
+    <div class="fg"><label>Nama Perusahaan *</label><input id="pe_nama" type="text"></div>
+    <div class="fg"><label>Kecamatan *</label><select id="pe_kec"></select></div>
+    <div class="fg"><label>Alamat Usaha</label><input id="pe_alamat" type="text"></div>
+    <div class="grid2">
+     <div class="fg"><label>Badan Usaha (PT/CV/…)</label><input id="pe_bu" type="text"></div>
+     <div class="fg"><label>Kontak (HP/Email)</label><input id="pe_kontak" type="text"></div>
+    </div>
+    <div class="fg"><label>Jenis Usaha (judul KBLI / sektor)</label><input id="pe_jenis" type="text"></div>
+    <label style="margin-top:4px">Indikasi Objek Pajak — jumlah objek, bukan unit <span id="pe_auto" style="color:var(--gold)"></span></label>
+    <div class="grid2">
+     <div><label>Alat Berat</label><input id="pe_ab" type="number" min="0" value="0"></div>
+     <div><label>Kend. Bermotor</label><input id="pe_kb" type="number" min="0" value="0"></div>
+     <div><label>Air Permukaan</label><input id="pe_air" type="number" min="0" value="0"></div>
+     <div><label>Bahan Bakar (BBM)</label><input id="pe_bbm" type="number" min="0" value="0"></div>
+    </div>
+    <input type="hidden" id="pe_id">
+    <div class="formbtns"><button class="fbtn pri" id="pe_save">💾 Simpan</button>
+     <button class="fbtn sec" id="pe_cancel">Batal</button></div>
+    <div style="font-size:10.5px;color:var(--muted);margin-top:10px">Angka di sini = <b>indikasi jenis objek pajak</b> (bukan unit). Unit riil diisi lewat <b>Pendataan Lapangan</b>. Perubahan langsung tampil di peta.</div>
+   </div>
+  </section>
+  <section id="unitview" class="view">
+   <div class="dbwrap">
+    <div class="dbbar">
+     <div class="un-tabs" id="un_tabs">
+      <button class="fbtn pri" data-t="pkb">PKB</button>
+      <button class="fbtn sec" data-t="dt">Dump truck</button>
+      <button class="fbtn sec" data-t="ab">Alat berat</button>
+     </div>
+     <input id="un_q" type="text" placeholder="🔍 Cari perusahaan, model, nomor…" autocomplete="off">
+     <button id="un_imp" class="fbtn pri" data-adm="1">📥 Impor Excel</button>
+     <input id="un_file" type="file" accept=".xlsx,.xls" style="display:none">
+     <button id="un_exp" class="fbtn sec">📤 Ekspor Excel</button>
+     <button id="un_exp_st" class="fbtn pri" title="Satu file Excel: Alat Berat dan Dump Truck, satu sheet per status, plus unit WP non-aktif">📊 Ekspor per Status</button>
+     <button id="un_bak" class="fbtn sec">💾 Cadangan</button>
+     <button id="un_res" class="fbtn sec" data-adm="1">♻️ Pulihkan</button>
+     <input id="un_resf" type="file" accept=".json" style="display:none">
+     <button id="un_clear" class="fbtn sec" data-adm="1">🗑️ Kosongkan tab ini</button>
+    </div>
+    <div id="un_srv"></div>
+    <div class="un-info" id="un_info"></div>
+    <div class="un-prev" id="un_prev"></div>
+    <div id="un_names"></div>
+    <div class="dbcount" id="un_count"></div>
+    <div class="dbtablewrap"><table class="dbtable" id="un_table"></table></div>
+   </div>
+  </section>
+  <section id="formview" class="view">
+   <div class="formwrap">
+    <h2>Formulir Hasil Pendataan Lapangan</h2>
+    <div class="desc">Input hasil kunjungan lapangan. Tersimpan otomatis di perangkat ini; gunakan Ekspor untuk cadangan.</div>
+    <div class="warn" id="storagewarn" style="display:none">Penyimpanan lokal browser tidak aktif (mode preview). Unduh file ini lalu buka langsung di browser agar data tersimpan.</div>
+    <div class="fg"><label>Nama Perusahaan * (pilih dari daftar atau ketik baru)</label>
+     <input id="f_pick" list="complist" placeholder="Ketik / pilih nama perusahaan…"><datalist id="complist"></datalist></div>
+    <div class="grid2">
+     <div class="fg"><label>Kecamatan *</label><select id="f_kec"></select></div>
+     <div class="fg"><label>Contact Person</label><input id="f_cp" type="text"></div>
+    </div>
+    <div class="fg"><label>Alamat</label><input id="f_alamat" type="text"></div>
+    <div class="grid2">
+     <div class="fg"><label>Jenis Usaha</label><input id="f_jenis" type="text"></div>
+     <div class="fg"><label>Nama Penanggung Jawab</label><input id="f_pj" type="text"></div>
+    </div>
+    <div class="potbox"><h4>Potensi Objek Pajak (hasil pendataan)</h4>
+     <div class="grid2">
+      <div><label>Kend. Bermotor DALAM Daerah (unit)</label><input id="f_kb_dd" type="number" min="0" value="0"></div>
+      <div><label>Kend. Bermotor LUAR Daerah (unit)</label><input id="f_kb_ld" type="number" min="0" value="0"></div>
+      <div><label>Alat Berat (unit)</label><input id="f_ab" type="number" min="0" value="0"></div>
+      <div><label>Air Permukaan (m³/volume)</label><input id="f_air" type="number" min="0" value="0"></div>
+     </div></div>
+    <div class="potbox"><h4>Perizinan (unggah PDF bila ada)</h4>
+     <div class="fg"><label>Izin Pengusahaan Sumber Daya Air</label><input id="f_izin_sda" type="file" accept="application/pdf" class="filein"></div>
+     <div class="fg"><label>IUP / IUJP</label><input id="f_izin_iup" type="file" accept="application/pdf" class="filein"></div>
+     <div class="fg"><label>Perizinan Lainnya</label><input id="f_izin_lain" type="file" accept="application/pdf" class="filein"></div>
+    </div>
+    <div class="fg"><label>Perusahaan tempat pembelian bahan bakar</label><input id="f_bbm" type="text"></div>
+    <div class="fg"><label>Uraian Kondisi Lapangan</label><textarea id="f_kondisi"></textarea></div>
+    <div class="fg"><label>Dan lain-lain (catatan tambahan)</label><textarea id="f_lain"></textarea></div>
+    <div class="grid2">
+     <div class="fg"><label>Petugas Pendata</label><input id="f_petugas" type="text"></div>
+     <div class="fg"><label>Tanggal Pendataan</label><input id="f_tgl" type="text" placeholder="cth: 14 Juli 2026"></div>
+    </div>
+    <input type="hidden" id="f_id">
+    <div class="formbtns"><button class="fbtn pri" id="f_save">💾 Simpan Laporan</button>
+     <button class="fbtn sec" id="f_reset">Bersihkan</button></div>
+   </div>
+   <div class="reportspane">
+    <div class="topbar"><button id="exp">⬇️ Ekspor Data (JSON)</button>
+     <button type="button" onclick="document.getElementById('imp').click()">⬆️ Impor Data</button>
+     <input id="imp" type="file" accept=".json" style="display:none"></div>
+    <h3>Laporan Tersimpan (<span id="rcount">0</span>)</h3>
+    <input id="rq" type="text" placeholder="Cari laporan…" style="margin-bottom:10px">
+    <div id="reportslist"></div>
+   </div>
+  </section>
+  <section id="execview" class="view"><div class="page"><div class="wrap" id="execwrap"></div></div></section>
+  <section id="vehdash" class="view"><div class="page"><div class="wrap" id="vehdashwrap"></div></div></section>
+  <section id="vehwil" class="view"><div class="page"><div class="wrap" id="wilwrap"></div></div></section>
+  <section id="vehimp" class="view"><div class="page"><div class="wrap" id="impwrap"></div></div></section>
+  <section id="vehbayar" class="view"><div class="page"><div class="wrap" id="bayarwrap"></div></div></section>
+  <section id="vehlist" class="view">
+   <div class="vlistwrap">
+    <div class="vfilters" id="vfilters"></div>
+    <div class="vcount" id="vcount"></div>
+    <div class="vtablewrap"><table class="vtable" id="vtable"></table></div>
+   </div>
+   <div class="vdetail" id="vdetail">
+    <div class="vtop"><button class="close" id="vdclose">×</button><div class="vst" id="vdst"></div><h3 id="vdname"></h3></div>
+    <div class="vbody" id="vdbody"></div>
+   </div>
+  </section>
+ </main>
+ <footer class="appfoot">
+  <span class="lft">SIPOTDA · UPTD PPRD Wilayah Kota Samarinda</span>
+  <span class="cred">© <b>2026 Hani</b></span>
+ </footer>
+</div>
+<div id="printArea"></div>
+
+<script src="js/00-config.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="data/raw.js"></script>
+<script src="data/k3idx.js"></script>
+<script src="data/hist.js"></script>
+<script src="data/veh.js"></script>
+<script src="data/vown.js"></script>
+<script src="js/01-stripname.js"></script>
+<script src="js/02-modul-kendaraan-bermotor-modular.js"></script>
+<script src="js/03-dashboard-kendaraan.js"></script>
+<script src="js/04-modul-baru-dashboard-alat-berat-pab-air-.js"></script>
+<script src="js/05-v-wpapkey.js"></script>
+<script src="js/06-render-ulang-dashboard-alat-berat-air-pe.js"></script>
+<script src="js/07-rombak-besar-pemisahan-database-wp-vs-po.js"></script>
+<script src="js/08-modal-generik-dipakai-buat-edit-identita.js"></script>
+<script src="js/09-modul-air-permukaan-tambahan-tahap-1.js"></script>
+<script src="js/10-v-aptekspemakaian.js"></script>
+<script src="js/11-v-levenshtein.js"></script>
+<script src="js/12-modul-alat-berat-tambahan-tahap-1.js"></script>
+<script src="js/13-render-impor-tambah-blok-ke-4-penetapan-.js"></script>
+<script src="js/14-app.js"></script>
+<script src="js/15-modul-3-database-perusahaan-potensi-peru.js"></script>
+<script src="js/16-v-ap-triggered.js"></script>
+<script src="js/17-v-colsort.js"></script>
+<script src="js/18-patch-v63-4-perbaikan-atas-permintaan-te.js"></script>
+<script src="js/19-v-terapkanperansblmv64.js"></script>
+<script src="js/20-v-flistasli.js"></script>
+<script src="js/21-v67-ekspor-kendaraan-tanpa-batas-20-ribu.js"></script>
+<script src="js/22-modul-data-unit-v66-impor-form-matriks-p.js"></script>
+<script src="js/23-sipotda-v68-pengajuan-njab-menu-alat-ber.js"></script>
+<script src="js/24-sipotda-v69-kepatuhan-lapor-alat-berat-d.js"></script>
+<script src="js/25-root.js"></script>
+<script src="js/26-root.js"></script>
+<script src="js/27-sipotda-v71-lengkapi-kecamatan-dari-kode.js"></script>
+<script src="js/28-relabelkartubayartw.js"></script>
+<script src="js/29-esc.js"></script>
+<script src="js/30-esc.js"></script>
+<script src="js/31-tampilkanunitkategori.js"></script>
+<script src="js/32-esc.js"></script>
+<script src="js/33-v-ab-perush-baru-terproses.js"></script>
+<script src="js/34-sipotda-v108-v102-perubahan.js"></script>
+<link rel="stylesheet" href="css/02-tema.css">
+<script src="js/35-sipotda-v134.js"></script>
+
+</body></html>

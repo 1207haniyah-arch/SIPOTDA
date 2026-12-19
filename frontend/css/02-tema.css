@@ -1,0 +1,31 @@
+/* ---------- v134: tombol Kosongkan per jenis ---------- */
+.v134-kosong{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+.v134-kosong .fbtn{color:var(--red)}
+.v134-kosong .fbtn[disabled]{opacity:.55;cursor:wait}
+.v134-kosong .ket{font-size:11.5px;color:var(--muted)}
+.v134-kosong .ket.err{color:var(--red);font-weight:700}
+.v134-kosong .ket.ok{color:var(--green);font-weight:700}
+.v134-rekap{margin-top:10px}
+.v134-rekap table{border-collapse:collapse;width:100%;font-size:11.5px}
+.v134-rekap th,.v134-rekap td{border:1px solid var(--line);padding:4px 8px;text-align:right}
+.v134-rekap th:first-child,.v134-rekap td:first-child{text-align:left}
+.v134-rekap th{background:var(--tint);font-weight:800}
+.v134-rekap td.ok{color:var(--green);font-weight:700;text-align:center}
+.v134-rekap td.bad{color:var(--red);font-weight:700;text-align:center}
+
+/* ---------- v134: Peta Potensi layar penuh (tablet & tombol layar penuh) ---------- */
+#mapfsbtn{display:none;position:absolute;right:10px;bottom:30px;z-index:950;font:800 12px 'Plus Jakarta Sans',system-ui,sans-serif;
+  background:var(--ink);color:#fff;border:0;padding:10px 14px;border-radius:10px;box-shadow:var(--shadow);cursor:pointer}
+@media (min-width:821px){#mapfsbtn{display:block}}
+body.v134-tab header{padding:6px 12px;gap:8px;flex-wrap:wrap}
+body.v134-tab header .sub{display:none}
+body.v134-tab .seal{width:30px;height:30px;font-size:10px}
+body.v134-tab header h1{font-size:13px}
+body.v134-tab.v134-mapaktif .appfoot{display:none}
+body.v134-tab #mapview aside#mapaside,body.v134-full #mapview aside#mapaside{position:absolute;top:0;bottom:0;left:0;width:min(344px,88vw);z-index:1500;
+  transform:translateX(-104%);transition:transform .28s;box-shadow:var(--shadow)}
+body.v134-tab #mapview aside#mapaside.show,body.v134-full #mapview aside#mapaside.show{transform:none}
+body.v134-tab #mapview .listtoggle,body.v134-full #mapview .listtoggle{display:block;position:absolute;top:10px;left:56px;z-index:900;
+  font:800 12px 'Plus Jakarta Sans',system-ui,sans-serif;background:var(--ink);color:#fff;border:0;padding:10px 14px;border-radius:10px;box-shadow:var(--shadow);cursor:pointer}
+body.v134-full header,body.v134-full .appfoot{display:none !important}
+body.v134-full #mapview{position:fixed;inset:0;z-index:3000}
