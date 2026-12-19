@@ -1,10 +1,10 @@
-# Backend SIPOTDA — Supabase (PostgreSQL)
+# SIPOTDA backend: Supabase (PostgreSQL)
 
-| Berkas | Isi |
+| File | Contents |
 |---|---|
-| `supabase/01_skema.sql` | Tabel master `kendaraan`, `transaksi_pkb`, `lapor_jual`, `import_log`; fungsi parser data Excel; RPC `upsert_kendaraan`, `upsert_transaksi`, `apply_lapor_jual`, `daftar_kendaraan` (drill-down), `kendaraan_per_pemilik`, agregat dashboard. |
-| `supabase/02_auth_peran_rls.sql` | Tabel `pengguna` + peran *admin/petugas*, trigger profil otomatis, Row Level Security untuk setiap tabel. |
+| `supabase/01_skema.sql` | Tables `kendaraan` (vehicles), `transaksi_pkb` (payments), `lapor_jual` (sale/transfer reports), `import_log`; parser functions for raw Excel data; RPC `upsert_kendaraan`, `upsert_transaksi`, `apply_lapor_jual`, `daftar_kendaraan` (drill-down), `kendaraan_per_pemilik`, dashboard aggregates. |
+| `supabase/02_auth_peran_rls.sql` | `pengguna` (users) table with admin/officer roles, automatic profile trigger, Row Level Security on every table. |
 
-Jalankan berurutan di Supabase → SQL Editor. Setelah itu isi `frontend/js/00-config.js` dengan URL proyek dan **anon key** (bukan service_role).
+Run the files in order in Supabase → SQL Editor, then put the project URL and the **anon key** (never the service_role key) in `frontend/js/00-config.js`.
 
-Perhitungan berat (status pajak berjenjang, potensi, tunggakan 1–5 tahun) dilakukan **di database lewat RPC**, sehingga browser hanya menerima hasil ringkas, bukan ratusan ribu baris.
+Heavy calculations (tiered tax status, potential, 1–5 year arrears) run in the database as RPC functions, so the browser receives summaries instead of hundreds of thousands of rows.

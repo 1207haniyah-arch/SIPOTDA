@@ -1,28 +1,27 @@
-# Kebijakan Keamanan — SIPOTDA
+# Security Policy: SIPOTDA
 
-## Prinsip
-1. **Tidak ada rahasia di repositori.** URL server, API key, token, dan password tidak pernah di-commit. Konfigurasi diisi saat deploy (`frontend/js/00-config.js` atau Script Properties), dan berkas `.env` diabaikan oleh `.gitignore`.
-2. **Frontend hanya wadah tampilan.** Browser tidak memegang hak istimewa apa pun; semua aturan akses ditegakkan di sisi server/database.
-3. **Hak akses minimum.** Pengunjung tanpa login tidak bisa membaca data; setiap peran hanya mendapat izin yang dibutuhkan.
-4. **Data demo saja di repo publik.** Data asli instansi tidak pernah diunggah ke GitHub.
+## Principles
+1. **No secrets in the repository.** Server URLs, API keys, tokens and passwords are never committed. Configuration is set at deploy time (`frontend/js/00-config.js` or Script Properties), and `.env` files are ignored by git.
+2. **The frontend is only a display layer.** The browser holds no special privileges; access rules are enforced on the server and in the database.
+3. **Least privilege.** Visitors without login cannot read data; each role gets only the permissions it needs.
+4. **Demo data only in public.** Real agency data is never uploaded to GitHub.
 
-## Penerapan di aplikasi ini
-- Login Supabase Auth dengan peran `admin` / `petugas` (tabel `pengguna`, `backend/supabase/02_auth_peran_rls.sql`).
-- RLS aktif di semua tabel: hanya pengguna aktif yang membaca; impor/ubah data lewat RPC yang memeriksa peran.
-- Fungsi `security definer` memakai `search_path` tetap agar tidak bisa dibajak.
-- Aplikasi tidak pernah meminta service_role key; komentar di skema mengingatkan hal ini.
+## How this app applies them
+- Supabase Auth login with `admin` / `petugas` (officer) roles in the `pengguna` table (`backend/supabase/02_auth_peran_rls.sql`).
+- RLS is enabled on every table: only active users can read; imports and edits go through RPC functions that check the role.
+- `security definer` functions use a fixed `search_path` so they cannot be hijacked.
+- The app never asks for the service_role key.
 
-## Kunci Supabase: anon vs service_role
-| Kunci | Boleh di browser? | Keterangan |
+## Supabase keys: anon vs service_role
+| Key | In the browser? | Notes |
 |---|---|---|
-| `anon` / publishable | Ya | Kunci publik; tanpa login hanya mendapat apa yang diizinkan policy RLS (di sini: tidak ada). |
-| `service_role` / secret | **Tidak pernah** | Melewati RLS. Hanya untuk skrip server/admin, disimpan sebagai secret. |
+| `anon` / publishable | Yes | Public by design; without login it only gets what RLS policies allow. |
+| `service_role` / secret | **Never** | Bypasses RLS. Server-side scripts only, stored as a secret. |
 
-## Lapisan lain
-- Escape HTML untuk setiap teks dari data (mencegah XSS); tidak ada `eval` atas input pengguna.
-- Impor Excel divalidasi per kolom sebelum dikirim ke server; baris anomali dipisahkan, bukan disimpan.
-- Sesi login memakai JWT Supabase dengan masa berlaku terbatas; tombol *Keluar* menghapus sesi lokal.
-- Audit trail untuk perubahan data penting.
+## Other measures
+- Every text value from data is HTML-escaped before rendering (XSS protection); no `eval` on user input.
+- Excel imports are validated column by column before being sent to the server; anomalous rows are set aside, not saved.
+- Logout clears the local session.
 
-## Melaporkan celah keamanan
-Mohon jangan membuka *issue* publik. Hubungi pemilik repositori melalui pesan GitHub/LinkedIn.
+## Reporting a vulnerability
+Please do not open a public issue. Contact the repository owner through GitHub or LinkedIn.

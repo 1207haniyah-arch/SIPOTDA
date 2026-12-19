@@ -1,48 +1,49 @@
-# SIPOTDA — Sistem Informasi Potensi Pajak Daerah
+# SIPOTDA: Regional Tax Potential Mapping System
 
-> **Versi demo portofolio.** Semua data di repositori ini fiktif. Lihat [Kenapa memakai data demo?](#kenapa-memakai-data-demo) · [Arsitektur](docs/ARCHITECTURE.md) · [Keamanan](SECURITY.md)
+> **Portfolio demo.** All data in this repository is synthetic. See [Why demo data?](#why-demo-data) · [Architecture](docs/ARCHITECTURE.md) · [Security](SECURITY.md)
 
-Peta & database potensi pajak daerah (Alat Berat, Kendaraan Bermotor, Air Permukaan, Bahan Bakar) untuk UPTD PPRD Samarinda.
+Map and database of regional tax potential (heavy equipment, motor vehicles, surface water and fuel) for the Samarinda regional tax office (UPTD PPRD Samarinda).
 
-**English summary:** SIPOTDA maps and tracks regional tax potential for a provincial revenue office in Samarinda, Indonesia. A static frontend (map, executive dashboard, potential-taxpayer database) talks to a Supabase/PostgreSQL backend where tax-status calculations run as SQL RPCs behind row-level security. This public version runs on synthetic data because the real data is confidential.
+## Problem
+Field officers had to cross-check thousands of businesses from the OSS business registry, sector data and ~750,000 vehicle records by hand to find tax objects that were not yet registered. SIPOTDA puts these sources on one screen so field visits can be prioritized by district.
 
-## Masalah yang diselesaikan
-Petugas pendataan harus mencocokkan ribuan badan usaha dari OSS, data sektor, dan ratusan ribu data kendaraan secara manual untuk menemukan objek pajak yang belum terdaftar. SIPOTDA menyatukannya dalam satu layar sehingga prioritas kunjungan lapangan bisa ditentukan per kecamatan.
+## What it does
+- **Potential map** (Leaflet): companies with tax potential per district, colored by data-collection progress.
+- **Automatic classification** of KBLI business codes into likely tax objects.
+- **Executive and vehicle dashboards**: tiered tax status (on time, 1–5 years in arrears, expired) and annual vehicle-tax potential including the 66% opsen.
+- **Owner-to-company matching** for vehicle records using normalization rules and fuzzy matching (Jaccard and Levenshtein distance).
+- **Excel import** for master, transaction and sale/transfer reports with validation and an import log; unlimited-row Excel export.
+- **Role-based login** (admin/officer) and sync across devices.
 
-## Fitur utama
-- **Peta Potensi** (Leaflet): sebaran perusahaan berpotensi pajak per kecamatan, warna sesuai progres pendataan.
-- **Klasifikasi otomatis** KBLI → indikasi objek pajak.
-- **Dashboard Eksekutif** & **Dashboard Kendaraan**: status pajak berjenjang (tepat waktu, tunggakan 1–5 tahun, daluwarsa), potensi PKB + opsen.
-- **Pencocokan nama pemilik kendaraan ↔ perusahaan** (*fuzzy matching* Jaccard + Levenshtein).
-- **Impor Excel** master/transaksi/lapor jual dengan validasi, log impor, dan ekspor Excel tanpa batas baris.
-- **Login berperan** (admin/petugas) dan sinkronisasi lintas perangkat.
-
-## Arsitektur singkat
-| Lapisan | Isi | Folder |
+## Architecture
+| Layer | Contents | Folder |
 |---|---|---|
-| Frontend | HTML, CSS, JavaScript modular, Leaflet, SheetJS, PDF.js | `frontend/` |
-| Backend | Supabase: PostgreSQL, RPC (PL/pgSQL), Auth, Row Level Security | `backend/supabase/` |
-| Data demo | Data sintetis untuk mode tanpa server | `frontend/data/` |
+| Frontend | HTML, CSS, modular JavaScript, Leaflet, SheetJS, PDF.js | `frontend/` |
+| Backend | Supabase: PostgreSQL, PL/pgSQL RPC functions, Auth, Row Level Security | `backend/supabase/` |
+| Demo data | Synthetic data for serverless mode | `frontend/data/` |
 
-Detail alur data ada di [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Data flow is described in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-## Kenapa memakai data demo?
-Aplikasi ini dipakai untuk pekerjaan nyata di instansi pemerintah dan mengolah data wajib pajak yang **bersifat rahasia** (UU Perpajakan & UU Pelindungan Data Pribadi). Karena itu repositori publik ini adalah **versi demo**:
-- Seluruh nama, alamat, nomor telepon, nomor polisi, NIP, dan nominal adalah **data sintetis** yang dibangkitkan program, bukan data asli yang disamarkan.
-- Angka agregat diacak/diskalakan sehingga tidak mencerminkan penerimaan pajak sebenarnya.
-- URL server, API key, token, kop surat resmi, logo instansi, dan kontak petugas **dihapus**.
-- Kode program, logika bisnis, struktur basis data, dan alur kerja **sama dengan versi produksi**.
+## My role
+I identified the operational problem, defined the requirements, database structure and business rules, directed AI-assisted implementation, and tested outputs before rollout.
 
-## Cara mencoba
-- **Online:** buka halaman GitHub Pages repositori ini (Settings → Pages → branch `main`, folder `/`).
-- **Lokal:** buka `frontend/index.html` di browser. Tidak perlu instalasi; data demo langsung termuat.
+## Why demo data?
+This system is used for real work at a government revenue agency and processes taxpayer data that is confidential under Indonesian tax and personal data protection law. This public repository is therefore a demo version:
+- All names, addresses, phone numbers, plate numbers, employee IDs and amounts are synthetic, generated by script. They are not masked copies of real records.
+- Aggregate figures are scaled and randomized, so they do not reflect actual revenue.
+- Server URLs, API keys, tokens, official letterheads, agency logos and staff contacts have been removed.
+- The code, business rules, database structure and workflow are the same as the production version.
 
-## Tangkapan layar
-| Peta Potensi | Dashboard Eksekutif |
+## Try it
+- **Online:** open this repository's GitHub Pages site (Settings → Pages → branch `main`, folder `/`).
+- **Local:** open `frontend/index.html` in a browser. No installation needed; demo data loads automatically.
+
+## Screenshots
+| Potential Map | Executive Dashboard |
 |---|---|
 | ![](docs/screenshots/01-peta-potensi.png) | ![](docs/screenshots/02-dashboard-eksekutif.png) |
-| **Dashboard Kendaraan** | **Database Potensi** |
+| **Vehicle Dashboard** | **Potential Database** |
 | ![](docs/screenshots/03-dashboard-kendaraan.png) | ![](docs/screenshots/04-database-potensi.png) |
 
 ---
-Dibuat oleh **Hani** · UPTD PPRD Wilayah Samarinda, Bapenda Provinsi Kalimantan Timur.
+Haniyah Hasibuan · Data Analyst, BAPENDA Provinsi Kalimantan Timur (East Kalimantan Provincial Revenue Agency) · [LinkedIn](https://www.linkedin.com/in/haniyah-hasibuan-796b60283/)
